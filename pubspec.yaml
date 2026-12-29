@@ -1,0 +1,26 @@
+name: exit_guard
+description: >-
+  Asks before someone leaves a form with unsaved changes, on the back button, the Android back gesture and the iOS
+  swipe. One widget, no dependencies.
+version: 0.1.0
+homepage: https://github.com/edura-labs/exit_guard
+repository: https://github.com/edura-labs/exit_guard
+issue_tracker: https://github.com/edura-labs/exit_guard/issues
+topics:
+  - form
+  - navigation
+  - dialog
+  - ui
+
+environment:
+  sdk: ^3.6.0
+  flutter: ">=3.27.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ">=5.0.0 <7.0.0"
+  flutter_test:
+    sdk: flutter
