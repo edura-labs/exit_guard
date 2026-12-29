@@ -57,3 +57,26 @@ jobs:
         working-directory: example
         run: |
           flutter build web --wasm
+
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: Android, os: ubuntu-latest, build: apk --debug}
+          - {name: Linux, os: ubuntu-latest, build: linux --debug}
+          - {name: iOS, os: macos-latest, build: ios --debug --no-codesign}
+          - {name: macOS, os: macos-latest, build: macos --debug}
+          - {name: Windows, os: windows-latest, build: windows --debug}
+    name: Build for ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - if: matrix.name == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang cmake ninja-build pkg-config libgtk-3-dev
+      - run: flutter build ${{ matrix.build }}
+        working-directory: example

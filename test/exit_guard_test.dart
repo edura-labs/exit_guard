@@ -1,7 +1,10 @@
+// ignore_for_file: deprecated_member_use
+
 import 'dart:async';
 
 import 'package:exit_guard/exit_guard.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -36,7 +39,7 @@ void main() {
         home: const Scaffold(body: Text('Home')),
       ),
     );
-    navigator.currentState!.push(MaterialPageRoute<void>(builder: (_) => page ?? form()));
+    unawaited(navigator.currentState!.push(MaterialPageRoute<void>(builder: (_) => page ?? form())));
     await tester.pumpAndSettle();
   }
 
@@ -162,7 +165,8 @@ void main() {
     name.text = 'Grace';
     await tester.pump();
     await tester.binding.handlePopRoute();
-    navigator.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Call'))));
+    unawaited(
+        navigator.currentState!.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Call')))));
     await tester.pumpAndSettle(const Duration(seconds: 1));
     expect(find.text('Call'), findsOneWidget);
   });
@@ -227,11 +231,11 @@ void main() {
 
   testWidgets('works in a CupertinoApp', (tester) async {
     await tester.pumpWidget(CupertinoApp(navigatorKey: navigator, home: const Text('Home')));
-    navigator.currentState!.push(
+    unawaited(navigator.currentState!.push(
       CupertinoPageRoute<void>(
         builder: (_) => ExitGuard(listenable: name, value: () => name.text, child: const Text('Form')),
       ),
-    );
+    ));
     await tester.pumpAndSettle();
     name.text = 'Grace';
     await tester.pump();
@@ -241,6 +245,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Home'), findsOneWidget);
   }, variant: apple);
+
+  testWidgets('asks without the localizations and theme of a MaterialApp, in any language', (tester) async {
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        locale: const Locale('fr'),
+        supportedLocales: const [Locale('fr')],
+        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, __) => builder(context),
+        ),
+        home: ExitGuard(listenable: name, value: () => name.text, child: const Text('Form')),
+      ),
+    );
+    name.text = 'Grace';
+    await tester.pump();
+    await systemBack(tester);
+    expect(question, findsOneWidget);
+    final apple = {TargetPlatform.iOS, TargetPlatform.macOS}.contains(defaultTargetPlatform);
+    expect(find.byType(CupertinoAlertDialog), apple ? findsOneWidget : findsNothing);
+    if (!apple) expect(Theme.of(tester.element(question)).brightness, Brightness.dark);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(question, findsNothing);
+  }, variant: TargetPlatformVariant.all());
 
   group('the iOS swipe', () {
     testWidgets('closes the page by itself while nothing changed', (tester) async {

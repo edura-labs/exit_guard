@@ -1,3 +1,5 @@
+// ignore_for_file: deprecated_member_use
+
 import 'package:exit_guard_example/main.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

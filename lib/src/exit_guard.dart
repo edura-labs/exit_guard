@@ -1,10 +1,11 @@
 import 'dart:math';
 
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import 'discard_dialog.dart';
+import 'platform.dart';
 
 /// Asks before the page around [child] is left with unsaved changes.
 ///
@@ -121,13 +122,7 @@ class ExitGuardState extends State<ExitGuard> {
   /// Whether this page would close on a swipe from the edge if nothing had changed.
   bool _swipes(BuildContext context) {
     final route = ModalRoute.of(context);
-    return route is PageRoute &&
-        !route.isFirst &&
-        !route.fullscreenDialog &&
-        switch (Theme.of(context).platform) {
-          TargetPlatform.iOS || TargetPlatform.macOS => true,
-          _ => false,
-        };
+    return route is PageRoute && !route.isFirst && !route.fullscreenDialog && isApple(context);
   }
 }
 

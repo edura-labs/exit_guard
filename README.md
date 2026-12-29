@@ -67,13 +67,14 @@ ExitGuard(
 - **Dragging a bottom sheet down.** Flutter closes the sheet without asking the page. Pass `enableDrag: false` to
   `showModalBottomSheet`.
 - **`Navigator.pop`, and replacing pages** with `pushReplacement`, `popUntil` or go_router's `context.go`.
-- **Closing the browser tab**, the browser's own back button in some routers, or closing the app from the app switcher.
+- **Closing the browser tab**, the browser's own back button in some routers, closing a desktop window, or closing the app from the app switcher.
 
 ## Good to know
 
 - Lists, sets and maps are equal only to themselves. Put them in `value` as text, as in `_tags.join(',')`. The same list
   with an item added would look unchanged.
-- In a `CupertinoApp` on Android, the default question is a Material dialog and needs Material's localizations. Add
-  `DefaultMaterialLocalizations.delegate` to `localizationsDelegates`, or pass your own `confirm`.
+- Apps on the `material_ui` package work too. The default question can't read their theme, so it uses Flutter's own
+  colours, light or dark as the device is set. Wrap the app in `MaterialUiCompatibilityBridge`, or show your own dialog
+  from `confirm`, to match your theme.
 
-Works with Flutter 3.27 and later.
+Works on Android, iOS, web, macOS, Windows and Linux, with Flutter 3.27 and later.
