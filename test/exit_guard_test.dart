@@ -313,4 +313,71 @@ void main() {
       expect(question, findsNothing);
     });
   });
+
+  testWidgets('does not ask when it is not enabled, or when isSame says nothing changed', (tester) async {
+    Widget page({bool enabled = true}) => ExitGuard(
+          key: guard,
+          enabled: enabled,
+          value: () => name.text,
+          listenable: name,
+          isSame: (saved, now) => (saved! as String).trim() == (now! as String).trim(),
+          child: const Scaffold(body: Text('Form')),
+        );
+    for (final (enabled, text, asks) in [(false, 'Grace', false), (true, 'Ada ', false), (true, 'Grace', true)]) {
+      name.text = 'Ada';
+      await open(tester, page: page(enabled: enabled));
+      name.text = text;
+      await tester.pump();
+      await systemBack(tester);
+      expect(question, asks ? findsOneWidget : findsNothing);
+      expect(find.text('Home', skipOffstage: false), findsOneWidget);
+      if (!asks) expect(find.text('Form'), findsNothing);
+    }
+  });
+
+  testWidgets('the question takes styles, another platform and a barrier', (tester) async {
+    await open(
+      tester,
+      page: form(
+        confirm: (context) => showDiscardDialog(
+          context,
+          platform: TargetPlatform.iOS,
+          titleStyle: const TextStyle(fontSize: 31),
+          discardStyle: const TextStyle(color: Color(0xFF123456)),
+          barrierDismissible: true,
+        ),
+      ),
+    );
+    name.text = 'Grace';
+    await tester.pump();
+    await systemBack(tester);
+    expect(find.byType(CupertinoAlertDialog), findsOneWidget);
+    TextStyle styleOf(String text) =>
+        tester.widget<RichText>(find.descendant(of: find.text(text), matching: find.byType(RichText))).text.style!;
+    expect(styleOf('Discard changes?').fontSize, 31);
+    expect(styleOf('Discard').color, const Color(0xFF123456));
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(question, findsNothing);
+    expect(find.text('Form'), findsOneWidget);
+  });
+
+  testWidgets('builder replaces the whole question', (tester) async {
+    await open(
+      tester,
+      page: form(
+        confirm: (context) => showDiscardDialog(
+          context,
+          builder: (_, close) => Center(child: TextButton(onPressed: () => close(true), child: const Text('Bye'))),
+        ),
+      ),
+    );
+    name.text = 'Grace';
+    await tester.pump();
+    await systemBack(tester);
+    expect(question, findsNothing);
+    await tester.tap(find.text('Bye'));
+    await tester.pumpAndSettle();
+    expect(find.text('Home'), findsOneWidget);
+  }, variant: TargetPlatformVariant.all());
 }

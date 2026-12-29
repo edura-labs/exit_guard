@@ -28,21 +28,29 @@ class ExitGuard extends StatefulWidget {
   const ExitGuard({
     super.key,
     required this.value,
+    this.enabled = true,
     this.listenable,
+    this.isSame,
     this.confirm = showDiscardDialog,
     required this.child,
   });
+
+  /// Whether to ask at all. The page closes as usual when this is false.
+  final bool enabled;
 
   /// Everything the person can edit, compared with `==` to what it was when the guard first appeared or was last
   /// [ExitGuardState.markSaved].
   ///
   /// A record of texts, numbers, dates and enums works as it is. Lists, sets and maps are equal only to themselves, so
-  /// turn them into text first, as in `_tags.join(',')`.
+  /// turn them into text first, as in `_tags.join(',')`, or pass [isSame] and return a copy of them.
   final ValueGetter<Object?> value;
 
   /// Says when [value] may have changed, such as the form's text controllers. Not needed for changes made with
   /// `setState` in the widget that builds this guard.
   final Listenable? listenable;
+
+  /// Whether the saved value and the present one are the same, such as when only spaces differ. `==` when null.
+  final bool Function(Object? saved, Object? now)? isSame;
 
   /// Asks the person, and completes with true to discard the changes and leave.
   final Future<bool> Function(BuildContext context) confirm;
@@ -60,7 +68,10 @@ class ExitGuardState extends State<ExitGuard> {
   bool _asking = false;
 
   /// Whether anything differs from what was last saved.
-  bool get hasChanges => widget.value() != _saved;
+  bool get hasChanges {
+    final now = widget.value();
+    return !(widget.isSame?.call(_saved, now) ?? now == _saved);
+  }
 
   /// Takes the present [ExitGuard.value] as the saved one: after saving and staying on the page, or once the form has
   /// loaded what it edits.
@@ -99,12 +110,12 @@ class ExitGuardState extends State<ExitGuard> {
   Widget build(BuildContext context) => ListenableBuilder(
         listenable: Listenable.merge([widget.listenable]),
         builder: (context, child) {
-          final changed = hasChanges;
+          final changed = widget.enabled && hasChanges;
           return PopScope<Object?>(
             canPop: !changed,
             onPopInvokedWithResult: (didPop, result) {
               // Another PopScope on the page can also be what stopped it.
-              if (!didPop && hasChanges) _ask(result);
+              if (!didPop && widget.enabled && hasChanges) _ask(result);
             },
             child: Stack(
               fit: StackFit.passthrough,

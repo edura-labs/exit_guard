@@ -2,7 +2,7 @@ name: exit_guard
 description: >-
   Asks before someone leaves a form with unsaved changes, on the back button, the Android back gesture and the iOS
   swipe. One widget, no dependencies.
-version: 0.1.0
+version: 0.2.0
 homepage: https://github.com/edura-labs/exit_guard
 repository: https://github.com/edura-labs/exit_guard
 issue_tracker: https://github.com/edura-labs/exit_guard/issues
@@ -11,6 +11,14 @@ topics:
   - navigation
   - dialog
   - ui
+
+screenshots:
+  - description: The back button asks before unsaved changes are discarded.
+    path: doc/back_light.webp
+  - description: A swipe from the edge asks too.
+    path: doc/swipe_light.webp
+  - description: A tap outside a sheet asks whether to throw the note away.
+    path: doc/sheet_light.webp
 
 environment:
   sdk: ^3.6.0

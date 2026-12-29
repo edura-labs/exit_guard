@@ -1,3 +1,10 @@
+## 0.2.0
+
+- `ExitGuard` takes `enabled`, and `isSame` to compare values your own way.
+- `showDiscardDialog` takes text styles, `barrierColor`, `barrierDismissible`, `platform`, and `builder` for a dialog of
+  your own.
+- The README shows recordings from the iPhone simulator, in light and dark mode.
+
 ## 0.1.0
 
 First release.

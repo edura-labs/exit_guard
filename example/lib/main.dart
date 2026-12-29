@@ -3,7 +3,14 @@
 import 'package:exit_guard/exit_guard.dart';
 import 'package:flutter/material.dart';
 
-void main() => runApp(const MaterialApp(title: 'exit_guard', home: HomePage()));
+void main() => runApp(
+      MaterialApp(
+        title: 'exit_guard',
+        theme: ThemeData(colorSchemeSeed: Colors.indigo),
+        darkTheme: ThemeData(colorSchemeSeed: Colors.indigo, brightness: Brightness.dark),
+        home: const HomePage(),
+      ),
+    );
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});

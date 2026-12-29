@@ -5,6 +5,11 @@ Asks before someone leaves a Flutter form with unsaved changes. One widget, no d
 [![CI](https://github.com/edura-labs/exit_guard/actions/workflows/ci.yml/badge.svg)](https://github.com/edura-labs/exit_guard/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](https://github.com/edura-labs/exit_guard/blob/main/LICENSE)
 
+| Back button | iOS swipe | Sheet, with your own words |
+| --- | --- | --- |
+| <img alt="The back button asks before unsaved changes are discarded" width="240" src="https://raw.githubusercontent.com/edura-labs/exit_guard/main/doc/back_light.webp"> | <img alt="A swipe from the edge asks too" width="240" src="https://raw.githubusercontent.com/edura-labs/exit_guard/main/doc/swipe_light.webp"> | <img alt="A tap outside a sheet asks whether to throw the note away" width="240" src="https://raw.githubusercontent.com/edura-labs/exit_guard/main/doc/sheet_light.webp"> |
+| <img alt="The back button asks before unsaved changes are discarded, in dark mode" width="240" src="https://raw.githubusercontent.com/edura-labs/exit_guard/main/doc/back_dark.webp"> | <img alt="A swipe from the edge asks too, in dark mode" width="240" src="https://raw.githubusercontent.com/edura-labs/exit_guard/main/doc/swipe_dark.webp"> | <img alt="A tap outside a sheet asks whether to throw the note away, in dark mode" width="240" src="https://raw.githubusercontent.com/edura-labs/exit_guard/main/doc/sheet_dark.webp"> |
+
 ```dart
 ExitGuard(
   listenable: Listenable.merge([_name, _email]),
@@ -60,7 +65,42 @@ ExitGuard(
 )
 ```
 
-**Your own dialog.** `confirm` can show anything. Complete with `true` to leave.
+**Your own look.** Style the question, or build all of it:
+
+```dart
+showDiscardDialog(
+  context,
+  discardStyle: const TextStyle(fontWeight: FontWeight.w700),
+  barrierColor: Colors.black87,
+)
+
+showDiscardDialog(context, builder: (context, close) => MyDialog(onDiscard: () => close(true), onKeep: () => close(false)))
+```
+
+`confirm` can also show anything else, such as a sheet. Complete with `true` to leave.
+
+## Options
+
+`ExitGuard`:
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `value` | required | Returns everything the person can edit |
+| `listenable` | none | Says when `value` may have changed |
+| `enabled` | `true` | Whether to ask at all |
+| `isSame` | `==` | Compares the saved value with the present one, such as to ignore spaces |
+| `confirm` | `showDiscardDialog` | Asks the person |
+
+`showDiscardDialog`:
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `title`, `message`, `keepLabel`, `discardLabel` | English | The words |
+| `titleStyle`, `messageStyle`, `keepStyle`, `discardStyle` | the platform's | Merged with the text styles of the dialog |
+| `barrierColor` | the platform's | The colour over the page |
+| `barrierDismissible` | not on iOS and macOS | Whether a tap outside keeps editing |
+| `platform` | the app's | Picks the Cupertino or Material style yourself |
+| `builder` | none | Builds the whole dialog |
 
 ## What it cannot catch
 
